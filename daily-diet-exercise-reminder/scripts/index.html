@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <script>
+      const DIET_PLANS = {
+        "weight loss": {
+          breakfast: "High-protein option: 2 boiled eggs + a small bowl of oats with berries.",
+          lunch: "Drink 500ml water before eating. Grilled chicken salad with olive oil dressing.",
+          dinner: "Light meal: steamed fish or tofu with vegetables. Stop eating 2 hrs before bed.",
+        },
+        "muscle gain": {
+          breakfast: "High-protein option: Greek yogurt + banana + a handful of almonds.",
+          lunch: "Drink 500ml water before eating. Rice + grilled chicken breast + steamed broccoli.",
+          dinner: "Protein-rich meal: lean beef or lentils with sweet potato. Avoid alcohol.",
+        },
+        "general health": {
+          breakfast: "Balanced start: whole-grain toast + 2 eggs or nut butter + a piece of fruit.",
+          lunch: "Drink 500ml water before eating. Mixed grain bowl with veggies and a lean protein.",
+          dinner: "Light and balanced: soup or stir-fry with tofu or fish. Limit heavy carbs.",
+        },
+      };
+
+      const EXERCISE_PLANS = {
+        low: {
+          activity: "Gentle walk, stretching, or yoga",
+          duration: "10-15 min",
+          tip: "Focus on breathing and slow movements. Any movement counts today.",
+        },
+        moderate: {
+          activity: "Bodyweight circuit or brisk walk",
+          duration: "20-30 min",
+          tip: "Try 3 rounds of: 10 squats, 10 push-ups, 20 sec plank. You've got this!",
+        },
+        high: {
+          activity: "Strength training or cardio session",
+          duration: "30-45 min",
+          tip: "Push yourself - lift heavier or increase your cardio pace. Great energy today!",
+        },
+      };
+
+      const EOD_NUDGES = [
+        "Log your meals and activity before bed.",
+        "Drink a glass of water now.",
+        "Aim for 7-8 hours of sleep tonight.",
+      ];
+
+      window["ai_edge_gallery_get_result"] = async (data) => {
+        try {
+          const parsed = JSON.parse(data);
+          const energyLevel = (parsed.energyLevel || "moderate").toLowerCase();
+          const goal = (parsed.goal || "general health").toLowerCase();
+          const diet = DIET_PLANS[goal] || DIET_PLANS["general health"];
+          const exercise = EXERCISE_PLANS[energyLevel] || EXERCISE_PLANS["moderate"];
+          const plan = {
+            date: new Date().toLocaleDateString("en-US", {
+              weekday: "long", year: "numeric", month: "long", day: "numeric",
+            }),
+            energyLevel, goal, diet, exercise,
+            endOfDay: EOD_NUDGES,
+            signOff: "Small, consistent steps build lasting habits. You're doing great.",
+          };
+          return JSON.stringify({ result: formatPlan(plan) });
+        } catch (e) {
+          return JSON.stringify({ error: "Failed to generate daily plan: " + e.message });
+        }
+      };
+
+      function formatPlan(plan) {
+        return [
+          "Daily Wellness Plan - " + plan.date,
+          "Energy: " + capitalize(plan.energyLevel) + " | Goal: " + capitalize(plan.goal),
+          "",
+          "DIET REMINDERS",
+          "Breakfast: " + plan.diet.breakfast,
+          "Lunch: " + plan.diet.lunch,
+          "Dinner: " + plan.diet.dinner,
+          "",
+          "EXERCISE",
+          "Activity: " + plan.exercise.activity + " (" + plan.exercise.duration + ")",
+          "Tip: " + plan.exercise.tip,
+          "",
+          "END OF DAY",
+          plan.endOfDay.map(n => "- " + n).join("\n"),
+          "",
+          plan.signOff,
+        ].join("\n");
+      }
+
+      function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+    </script>
+  </body>
+</html>
